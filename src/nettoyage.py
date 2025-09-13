@@ -19,6 +19,24 @@ def convertir_prix(prix):
     return p.where(p <= 10, p / 1000)
 
 
+# Méthode pour retrouver le département à partir du code postal
+def departement(cp):
+    if pd.isna(cp):
+        return None
+    # On garde 5 caracteres pour ne pas perdre le zero du debut
+    cp = str(cp).zfill(5)
+    if cp[:2] == "20":
+        # Corse : 2A pour 20000-20199 et 20700, 2B pour 20200-20699
+        if cp[:3] in ("200", "201") or cp == "20700":
+            return "2A"
+        return "2B"
+    if cp[:2] == "97":
+        # Outre-mer : le departement est sur 3 chiffres (971, 972, ...)
+        return cp[:3]
+    # Sinon les deux premiers chiffres donnent le departement
+    return cp[:2]
+
+
 # Méthode pour nettoyer le DataFrame des prix d'une annee
 def nettoyer_prix(df):
     df = df.copy()
@@ -46,4 +64,6 @@ def nettoyer_stations(df):
     # On met NaN quand la coordonnee est vide ou nulle
     df.loc[df["latitude"] == 0, "latitude"] = float("nan")
     df.loc[df["longitude"] == 0, "longitude"] = float("nan")
+    # On ajoute le departement a partir du code postal
+    df["departement"] = df["cp"].apply(departement)
     return df
