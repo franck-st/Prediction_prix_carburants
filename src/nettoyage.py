@@ -24,8 +24,10 @@ def nettoyer_prix(df):
     df = df.copy()
     # On convertit les dates (le format change selon les annees)
     df["date"] = pd.to_datetime(df["date"], format="mixed")
-    # On ne garde que les dates jusqu'au 31/08/2025
-    df = df[df["date"] <= pd.Timestamp(DATE_FIN)]
+    # On ne garde que les dates jusqu'au 31/08/2025 inclus
+    # (on ajoute un jour pour ne pas perdre la journee du 31/08)
+    fin = pd.Timestamp(DATE_FIN) + pd.Timedelta(days=1)
+    df = df[df["date"] < fin]
     # On convertit les prix en euros par litre
     df["prix"] = convertir_prix(df["prix"])
     # On rejette les prix hors des bornes et on compte combien
