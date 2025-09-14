@@ -1,0 +1,15 @@
+# Donnees telechargees (non versionnees)
+/Donnees/
+
+# Environnement virtuel
+.venv/
+
+# Python
+__pycache__/
+*.pyc
+
+# Tests
+.pytest_cache/
+
+# Jupyter
+.ipynb_checkpoints/
