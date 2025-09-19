@@ -73,6 +73,10 @@ def nettoyer_prix(df):
     hors_bornes = (df["prix"] < PRIX_MIN) | (df["prix"] > PRIX_MAX) | df["prix"].isna()
     print(f"  {hors_bornes.sum()} prix rejetés (hors bornes ou invalides)")
     df = df[~hors_bornes]
+    # On rejette les prix sans nom de carburant (balises prix sans attributs)
+    sans_nom = df["carburant"].isna()
+    print(f"  {sans_nom.sum()} prix sans nom de carburant rejetés")
+    df = df[~sans_nom]
     return df
 
 
