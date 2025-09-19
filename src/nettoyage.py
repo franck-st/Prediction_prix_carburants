@@ -1,4 +1,7 @@
 # Nettoyage des prix et des coordonnees apres la lecture des XML
+import re
+import unicodedata
+
 import pandas as pd
 
 # Date finale des donnees : on ne garde rien apres le 31/08/2025
@@ -37,6 +40,24 @@ def departement(cp):
     return cp[:2]
 
 
+# Méthode pour nettoyer un nom de ville : majuscules, accents, tirets, abréviations
+def nettoyer_ville(ville):
+    if pd.isna(ville):
+        return ville
+    # On met en majuscules
+    v = ville.upper()
+    # On enlève les accents (et on décompose les ligatures)
+    v = v.replace("Œ", "OE").replace("Æ", "AE")
+    v = "".join(c for c in unicodedata.normalize("NFD", v) if unicodedata.category(c) != "Mn")
+    # On remplace les tirets et apostrophes par des espaces
+    v = v.replace("-", " ").replace("'", " ").replace("’", " ")
+    # On développe les abréviations ST et STE
+    v = re.sub(r"\bST\b", "SAINT", v)
+    v = re.sub(r"\bSTE\b", "SAINTE", v)
+    # On enlève les espaces en trop
+    return " ".join(v.split())
+
+
 # Méthode pour nettoyer le DataFrame des prix d'une annee
 def nettoyer_prix(df):
     df = df.copy()
@@ -64,6 +85,8 @@ def nettoyer_stations(df):
     # On met NaN quand la coordonnee est vide ou nulle
     df.loc[df["latitude"] == 0, "latitude"] = float("nan")
     df.loc[df["longitude"] == 0, "longitude"] = float("nan")
+    # On nettoie les noms de villes (doublons : majuscules, accents, tirets, ST)
+    df["ville"] = df["ville"].apply(nettoyer_ville)
     # On ajoute le departement a partir du code postal
     df["departement"] = df["cp"].apply(departement)
     return df
