@@ -1,6 +1,8 @@
 # Variables par station pour le clustering et la classification
 # Fenetre : du 01/09/2024 au 31/08/2025 (gazole)
+import numpy as np
 import pandas as pd
+from sklearn.neighbors import BallTree
 
 from series import serie_hebdo
 
@@ -56,4 +58,22 @@ def construire_variables(prix_tous, stations):
 
     # On ne garde que les stations avec au moins 26 semaines de prix
     variables = variables[variables["nb_semaines"] >= 26]
+    return variables
+
+
+# Méthode pour ajouter le nombre de stations voisines dans un rayon de 5 km
+def ajouter_concurrents(variables):
+    # On ne garde que les stations avec des coordonnées valides
+    valides = variables.dropna(subset=["latitude", "longitude"])
+    coords = np.radians(valides[["latitude", "longitude"]].values)
+
+    # Arbre de recherche spatial avec la distance haversine (grande cercle)
+    arbre = BallTree(coords, metric="haversine")
+
+    # Rayon de 5 km converti en radians (rayon terrestre environ 6371 km)
+    voisins = arbre.query_radius(coords, r=5 / 6371, count_only=True)
+
+    # On enlève la station elle-même du compte
+    variables["nb_concurrents"] = np.nan
+    variables.loc[valides.index, "nb_concurrents"] = voisins - 1
     return variables
