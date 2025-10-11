@@ -28,10 +28,20 @@ def charger_departements():
     return df
 
 
+# Méthode pour charger la prévision à 4 semaines (résultat mis en cache)
+@st.cache_data
+def charger_prevision():
+    chemin = os.path.join(DOSSIER, "prevision_4semaines.csv")
+    df = pd.read_csv(chemin, index_col=0, parse_dates=True)
+    df.index = df.index.normalize()
+    df.index.name = "semaine"
+    return df
+
+
 st.title("Prix des carburants en France")
 st.write("Projet de L3 informatique — données du 01/01/2007 au 31/08/2025")
 
-onglet1, onglet2 = st.tabs(["Évolution", "Stations par département"])
+onglet1, onglet2, onglet3 = st.tabs(["Évolution", "Stations par département", "Prévision à 4 semaines"])
 
 with onglet1:
     st.header("Évolution des prix moyens nationaux")
@@ -55,3 +65,14 @@ with onglet2:
                  title="Prix moyen du gazole par département (09/2024 - 08/2025)")
     st.plotly_chart(fig)
     st.dataframe(vue)
+
+with onglet3:
+    st.header("Prévision à 4 semaines (gazole)")
+    prev = charger_prevision()
+    fig = px.line(prev, x=prev.index, y=["prix_reel", "prix_prevu"],
+                  labels={"index": "Semaine", "value": "Prix (€/L)", "variable": "Série"},
+                  title="Prix réel contre prix prévu à 4 semaines (52 dernières semaines)")
+    st.plotly_chart(fig)
+    mae = (prev["prix_reel"] - prev["prix_prevu"]).abs().mean() * 100
+    st.write(f"Modèle : régression linéaire sur la variation à 4 semaines. "
+             f"Erreur moyenne (MAE) : {round(mae, 2)} centimes/L sur les 52 semaines de test.")
