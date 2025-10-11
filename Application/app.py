@@ -10,32 +10,37 @@ import streamlit as st
 DOSSIER = os.path.join(os.path.dirname(__file__), "agregats")
 
 
-# Méthode pour charger les séries nationales (résultat mis en cache)
+# Méthode pour charger les séries nationales
+# mtime = date de modification du fichier : si le fichier change, le cache est invalidé
 @st.cache_data
-def charger_series():
-    chemin = os.path.join(DOSSIER, "series_nationales.csv")
+def charger_series(chemin, mtime):
     df = pd.read_csv(chemin, parse_dates=["semaine"])
     df["semaine"] = df["semaine"].dt.normalize()
     return df
 
 
-# Méthode pour charger les prix par département (résultat mis en cache)
+# Méthode pour charger les prix par département
 @st.cache_data
-def charger_departements():
-    chemin = os.path.join(DOSSIER, "prix_departements.csv")
+def charger_departements(chemin, mtime):
     # dtype str pour garder le zéro des codes (« 01 ») et les codes 2A/2B
     df = pd.read_csv(chemin, index_col=0, dtype={"departement": str})
     return df
 
 
-# Méthode pour charger la prévision à 4 semaines (résultat mis en cache)
+# Méthode pour charger la prévision à 4 semaines
 @st.cache_data
-def charger_prevision():
-    chemin = os.path.join(DOSSIER, "prevision_4semaines.csv")
+def charger_prevision(chemin, mtime):
     df = pd.read_csv(chemin, index_col=0, parse_dates=True)
     df.index = df.index.normalize()
     df.index.name = "semaine"
     return df
+
+
+# Méthode pour trier les départements : 2A et 2B se placent après le 19
+def cle_departement(code):
+    if code in ("2A", "2B"):
+        return "19" + code
+    return code
 
 
 st.title("Prix des carburants en France")
@@ -45,7 +50,8 @@ onglet1, onglet2, onglet3 = st.tabs(["Évolution", "Stations par département", 
 
 with onglet1:
     st.header("Évolution des prix moyens nationaux")
-    series = charger_series()
+    chemin = os.path.join(DOSSIER, "series_nationales.csv")
+    series = charger_series(chemin, os.path.getmtime(chemin))
     carburant = st.selectbox("Carburant", ["Gazole", "E10"])
     fig = px.line(series, x="semaine", y=carburant,
                   labels={"semaine": "Semaine", carburant: "Prix (€/L)"},
@@ -54,8 +60,9 @@ with onglet1:
 
 with onglet2:
     st.header("Stations par département")
-    deps = charger_departements()
-    choix = st.selectbox("Département", ["Tous"] + sorted(deps.index.tolist()))
+    chemin = os.path.join(DOSSIER, "prix_departements.csv")
+    deps = charger_departements(chemin, os.path.getmtime(chemin))
+    choix = st.selectbox("Département", ["Tous"] + sorted(deps.index.tolist(), key=cle_departement))
     if choix == "Tous":
         vue = deps
     else:
@@ -68,7 +75,8 @@ with onglet2:
 
 with onglet3:
     st.header("Prévision à 4 semaines (gazole)")
-    prev = charger_prevision()
+    chemin = os.path.join(DOSSIER, "prevision_4semaines.csv")
+    prev = charger_prevision(chemin, os.path.getmtime(chemin))
     fig = px.line(prev, x=prev.index, y=["prix_reel", "prix_prevu"],
                   labels={"index": "Semaine", "value": "Prix (€/L)", "variable": "Série"},
                   title="Prix réel contre prix prévu à 4 semaines (52 dernières semaines)")
