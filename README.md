@@ -27,6 +27,8 @@ en France, de 2007 au 31/08/2025. Question centrale : **quand et où faire le pl
   (MAE 1,37 centime/L à 1 semaine sur le gazole).
 - Clustering : 4 groupes de stations, dont 414 stations d'autoroute (+0,154 €/L).
 - Classification « station moins chère que son département » : ROC AUC 0,70 sans variable de prix.
+- Lien avec le pétrole : corrélation 0,70 avec le Brent, et les prix montent plus vite
+  qu'ils ne baissent (pente 1,23 contre 0,96).
 
 ## Lancer le projet
 ```bash
@@ -42,6 +44,7 @@ Les notebooks s'exécutent avec Jupyter ou nbconvert.
 
 ## Limites
 - Données arrêtées au 31/08/2025 ; l'outre-mer est quasi absent des fichiers de prix.
+- Quelques noms de villes restent anomaliques dans les données sources (vides, « ????? »).
 - La prévision bat difficilement le modèle naïf : les variations hebdomadaires sont très bruitées.
 - La classification plafonne à ROC AUC 0,70 sans informations de prix (enseigne, trafic manquants).
 - Les scénarios à 5 ans supposent des taxes constantes.
