@@ -1,4 +1,4 @@
-# Prix des carburants en France — quand et où faire le plein ?
+# Prix des carburants en France - quand et où faire le plein ?
 
 Projet de L3 informatique : analyse de données et data science sur les prix des carburants
 en France, de 2007 au 31/08/2025. Question centrale : **quand et où faire le plein ?**
